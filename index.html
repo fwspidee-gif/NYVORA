@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYVORA — Chat freely</title>
+<style>
+:root{--bg:#0b1020;--panel:#111a2e;--panel2:#17233b;--line:#263653;--text:#f4f7ff;--muted:#91a0bb;--accent:#6c7cff;--accent2:#27c6a5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;height:100dvh;overflow:hidden}
+.app{height:100dvh;max-width:1200px;margin:auto;display:grid;grid-template-columns:340px 1fr;background:var(--panel)}
+.sidebar{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.brand{padding:20px 18px 14px;display:flex;align-items:center;gap:11px}.logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#7887ff,#29d5b2);display:grid;place-items:center;font-weight:900;color:#071020;font-size:20px}.brand strong{font-size:21px;letter-spacing:1px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:2px}
+.search{margin:5px 14px 14px;background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:11px 13px;color:var(--muted);display:flex;gap:8px}.search input{background:none;border:0;outline:0;color:var(--text);width:100%;font-size:14px}
+.tabs{display:flex;gap:7px;padding:0 14px 12px}.tab{border:0;border-radius:20px;padding:7px 12px;background:transparent;color:var(--muted);cursor:pointer}.tab.active{background:#27345a;color:white}
+.chats{overflow:auto}.chat{padding:13px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;border-left:3px solid transparent}.chat:hover,.chat.selected{background:var(--panel2)}.chat.selected{border-left-color:var(--accent)}.avatar{width:47px;height:47px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none;background:linear-gradient(135deg,#6277d9,#28b99d)}.avatar.pink{background:linear-gradient(135deg,#e77ba9,#8b6cf2)}.avatar.orange{background:linear-gradient(135deg,#f3a34b,#db6574)}.chat-info{min-width:0;flex:1}.chat-top{display:flex;justify-content:space-between;gap:6px}.chat-top b{font-size:14px}.time,.preview{font-size:11px;color:var(--muted)}.preview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}.badge{background:var(--accent2);color:#071b1b;border-radius:20px;padding:2px 7px;font-size:10px;font-weight:800}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(ellipse at 70% 30%,#172443 0,transparent 55%),var(--bg)}.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:12px;background:#10182b}.topbar .avatar{width:42px;height:42px}.person{flex:1}.person b{display:block}.person small{color:var(--accent2);font-size:12px}.top-actions{color:var(--muted);font-size:20px;display:flex;gap:20px}
+.messages{flex:1;overflow:auto;padding:24px clamp(14px,5vw,70px);display:flex;flex-direction:column;gap:13px}.day{text-align:center;color:var(--muted);font-size:11px;margin:5px 0 12px}.bubble{max-width:min(75%,480px);padding:11px 14px;border-radius:17px;background:#1a2944;line-height:1.45;align-self:flex-start;box-shadow:0 4px 18px #0002}.bubble.mine{align-self:flex-end;background:linear-gradient(135deg,#596ee0,#5364c9);border-bottom-right-radius:5px}.bubble.theirs{border-bottom-left-radius:5px}.stamp{display:block;text-align:right;font-size:10px;color:#d4dcff;margin-top:5px}.typing{font-size:12px;color:var(--muted);padding-left:6px}
+.composer{padding:14px 20px 18px;display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);background:#10182b}.composer input{flex:1;min-width:0;background:#1a2741;border:1px solid #30415f;border-radius:24px;padding:14px 17px;color:white;outline:0;font-size:14px}.send{border:0;width:47px;height:47px;border-radius:50%;background:linear-gradient(135deg,#7887ff,#29c9aa);font-size:19px;font-weight:800;cursor:pointer;color:#071020}.hint{font-size:11px;color:var(--muted);text-align:center;padding:0 0 10px;background:#10182b}
+.mobile-title{display:none}
+@media(max-width:680px){.app{grid-template-columns:1fr}.sidebar{border:0}.main{display:none}.app.open-chat .sidebar{display:none}.app.open-chat .main{display:flex}.brand{padding:14px 16px 9px}.mobile-title{display:block;color:var(--muted);font-size:12px;margin-left:auto}.topbar{height:66px;padding:0 13px}.messages{padding:18px 13px}.bubble{max-width:86%}.composer{padding:10px}.hint{display:none}.back{display:block!important;background:none;border:0;color:white;font-size:23px;padding:0 5px}.chat{padding:11px 15px}}
+.back{display:none}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">N</div><div><strong>NYVORA</strong><small>CHAT WITHOUT LIMITS</small></div><span class="mobile-title">✦ Messages</span></div>
+ <label class="search">⌕ <input id="search" placeholder="Search conversations..." /></label>
+ <div class="tabs"><button class="tab active" data-filter="all">All chats</button><button class="tab" data-filter="unread">Unread</button><button class="tab" data-filter="groups">Groups</button></div>
+ <div class="chats" id="chats">
+  <div class="chat selected" data-name="Aarav" data-group="no" data-unread="1" data-avatar="A"><div class="avatar">A</div><div class="chat-info"><div class="chat-top"><b>Aarav</b><span class="time">9:41 PM</span></div><div class="preview">Bro, kal milte hain! 🔥</div></div><span class="badge">2</span></div>
+  <div class="chat" data-name="Maya" data-group="no" data-unread="0" data-avatar="M"><div class="avatar pink">M</div><div class="chat-info"><div class="chat-top"><b>Maya</b><span class="time">8:20 PM</span></div><div class="preview">That photo looks amazing ✨</div></div></div>
+  <div class="chat" data-name="Squad Goals" data-group="yes" data-unread="1" data-avatar="S"><div class="avatar orange">S</div><div class="chat-info"><div class="chat-top"><b>Squad Goals</b><span class="time">7:55 PM</span></div><div class="preview">Rohan: Game tonight?</div></div><span class="badge">5</span></div>
+  <div class="chat" data-name="Priya" data-group="no" data-unread="0" data-avatar="P"><div class="avatar pink">P</div><div class="chat-info"><div class="chat-top"><b>Priya</b><span class="time">Yesterday</span></div><div class="preview">Thanks!! 😊</div></div></div>
+  <div class="chat" data-name="Design Club" data-group="yes" data-unread="0" data-avatar="D"><div class="avatar">D</div><div class="chat-info"><div class="chat-top"><b>Design Club</b><span class="time">Yesterday</span></div><div class="preview">New ideas are coming...</div></div></div>
+ </div>
+</aside>
+<main class="main">
+ <header class="topbar"><button class="back" id="back">‹</button><div class="avatar" id="activeAvatar">A</div><div class="person"><b id="activeName">Aarav</b><small>● online</small></div><div class="top-actions"><span>⌕</span><span>⋮</span></div></header>
+ <section class="messages" id="messages"><div class="day">TODAY</div>
+  <div class="bubble theirs">Hey! Kya scene hai aaj? <span class="stamp">9:38 PM</span></div>
+  <div class="bubble mine">Sab badhiya! Tu bata 😎 <span class="stamp">9:39 PM · ✓✓</span></div>
+  <div class="bubble theirs">Bro, kal milte hain! 🔥 <span class="stamp">9:41 PM</span></div>
+ </section>
+ <div class="composer"><input id="messageInput" placeholder="Write a message..." autocomplete="off"><button class="send" id="send">➤</button></div><div class="hint">Enter to send · NYVORA preview</div>
+</main>
+</div>
+<script>
+const app=document.getElementById('app'), messages=document.getElementById('messages'), input=document.getElementById('messageInput');
+function addMessage(text){if(!text.trim())return;const b=document.createElement('div');b.className='bubble mine';b.textContent=text;const s=document.createElement('span');s.className='stamp';s.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · ✓✓';b.appendChild(s);messages.appendChild(b);messages.scrollTop=messages.scrollHeight;input.value='';}
+document.getElementById('send').onclick=()=>addMessage(input.value);input.addEventListener('keydown',e=>{if(e.key==='Enter')addMessage(input.value)});
+document.querySelectorAll('.chat').forEach(c=>c.onclick=()=>{document.querySelectorAll('.chat').forEach(x=>x.classList.remove('selected'));c.classList.add('selected');const n=c.dataset.name;document.getElementById('activeName').textContent=n;document.getElementById('activeAvatar').textContent=c.dataset.avatar;messages.innerHTML='<div class="day">TODAY</div><div class="bubble theirs">Hey '+n+'! 👋 <span class="stamp">Just now</span></div>';app.classList.add('open-chat');});
+document.getElementById('back').onclick=()=>app.classList.remove('open-chat');
+document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.chat').forEach(c=>c.style.display=c.dataset.name.toLowerCase().includes(q)?'flex':'none')});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');document.querySelectorAll('.chat').forEach(c=>{const f=t.dataset.filter;c.style.display=(f==='all'||(f==='unread'&&c.dataset.unread==='1')||(f==='groups'&&c.dataset.group==='yes'))?'flex':'none'})});
+</script>
+</body>
+</html>
