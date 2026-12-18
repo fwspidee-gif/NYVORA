@@ -1,0 +1,34 @@
+workflows:
+  nyvora-android:
+    name: NYVORA Android APK
+    max_build_duration: 60
+    instance_type: linux_x2
+
+    environment:
+      node: 20
+      java: 17
+
+    scripts:
+      - name: Prepare website
+        script: |
+          mkdir -p www
+          cp index.html www/index.html
+
+      - name: Install dependencies
+        script: npm install
+
+      - name: Add Android platform
+        script: npx cap add android
+
+      - name: Sync Android
+        script: npx cap sync android
+
+      - name: Build APK
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+    artifacts:
+      - android/app/build/outputs/apk/debug/*.apk
+      
